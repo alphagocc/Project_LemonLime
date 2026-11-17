@@ -25,8 +25,20 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 
 #define LEMON_MODULE_NAME "CaseJudger"
+
+namespace {
+
+	// Keep the checker's score/message files outside the contestant-writable
+	// working directory so the contestant cannot tamper with them.
+	auto sandboxExternalFilePath(const QString &workingDirectory, const QString &suffix) -> QString {
+		const QFileInfo directory(QDir::cleanPath(workingDirectory));
+		return directory.dir().filePath(directory.fileName() + suffix);
+	}
+
+} // namespace
 
 CaseJudger::CaseJudger() {
 	needRejudge = false;
@@ -106,13 +118,14 @@ auto CaseJudger::getNeedRejudge() const -> bool { return needRejudge; }
 class BufferedStreamReader {
 
   public:
-	static const int BUFFER_SIZE = 1 << 18; // 128 KiB
-	explicit BufferedStreamReader(const char *filename) : file(fopen(filename, "r")) {
+	static const int BUFFER_SIZE = 1 << 18; // 256 KiB
+	explicit BufferedStreamReader(const char *filename)
+	    : buffer(new char[BUFFER_SIZE]), file(fopen(filename, "r")) {
 		result.reserve(32);
 		// Start with bufPos == bufEnd so the first peekChar() triggers an
 		// fread; avoids a separate "primed?" flag.
-		bufPos = buffer + BUFFER_SIZE;
-		bufEnd = buffer + BUFFER_SIZE;
+		bufPos = buffer.get() + BUFFER_SIZE;
+		bufEnd = buffer.get() + BUFFER_SIZE;
 		lineNumber = 1;
 		isEof = 0;
 	}
@@ -126,8 +139,9 @@ class BufferedStreamReader {
 	}
 
   private:
+	std::unique_ptr<char[]> buffer;
 	FILE *file;
-	char buffer[BUFFER_SIZE], *bufEnd, *bufPos;
+	char *bufEnd, *bufPos;
 	bool isEof;
 	int lineNumber;
 	std::string result; // Fixed Length String,Optimize for speed
@@ -149,8 +163,8 @@ auto BufferedStreamReader::peekChar() -> char {
 	if (bufPos == bufEnd) {
 		// Buffer drained -- refill. fread returning 0 means real EOF; latch it
 		// so further peekChar() calls short-circuit without touching the FILE*.
-		bufPos = buffer;
-		bufEnd = buffer + fread(buffer, 1, BUFFER_SIZE, file);
+		bufPos = buffer.get();
+		bufEnd = buffer.get() + fread(buffer.get(), 1, BUFFER_SIZE, file);
 		if (bufPos == bufEnd) {
 			isEof = true;
 			return '\0';
@@ -479,11 +493,14 @@ void CaseJudger::lemonSpecialJudge(const QString &fileName) {
 		return;
 	}
 
+	const QString scorePath = sandboxExternalFilePath(workingDirectory, "_score");
+	const QString messagePath = sandboxExternalFilePath(workingDirectory, "_message");
+
 	QProcess judge;
 	QStringList arguments;
 	arguments << inputFile << fileName << outputFile << QString("%1").arg(fullScore);
-	arguments << workingDirectory + "_score";
-	arguments << workingDirectory + "_message";
+	arguments << scorePath;
+	arguments << messagePath;
 	judge.start(Settings::dataPath() + task->getSpecialJudge(), arguments);
 
 	if (! judge.waitForStarted(-1)) {
@@ -492,8 +509,8 @@ void CaseJudger::lemonSpecialJudge(const QString &fileName) {
 		return;
 	}
 
-	QFile scoreFile(workingDirectory + "_score");
-	QFile messageFile(workingDirectory + "_message");
+	QFile scoreFile(scorePath);
+	QFile messageFile(messagePath);
 
 	auto removeTempFiles = qScopeGuard([&] {
 		scoreFile.remove();
@@ -592,10 +609,12 @@ void CaseJudger::testlibSpecialJudge(const QString &fileName) {
 		return;
 	}
 
+	const QString scorePath = sandboxExternalFilePath(workingDirectory, "_score");
+
 	QProcess judge;
 	QStringList arguments;
 	arguments << inputFile << fileName << outputFile;
-	judge.setStandardErrorFile(workingDirectory + "_score");
+	judge.setStandardErrorFile(scorePath);
 	judge.start(Settings::dataPath() + task->getSpecialJudge(), arguments);
 
 	if (! judge.waitForStarted(-1)) {
@@ -604,7 +623,7 @@ void CaseJudger::testlibSpecialJudge(const QString &fileName) {
 		return;
 	}
 
-	QFile scoreFile(workingDirectory + "_score");
+	QFile scoreFile(scorePath);
 
 	auto removeTempFiles = qScopeGuard([&] { scoreFile.remove(); });
 
