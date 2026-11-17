@@ -82,6 +82,8 @@ ctest --test-dir build --output-on-failure
 | `tests/sleep-inhibitor/` | Windows 电源请求重复申请、嵌套释放及句柄回收                              |
 | `unix/test/`             | watcher 的测试配置与程序                                                  |
 
+`export-util` 使用 `QCoreApplication` 测试 HTML 文本流输出，在无显示服务器或 Qt 平台插件的环境中执行。
+
 `integrated-test` 要求 `g++` 和 `python3` 或 `python` 位于 `PATH`，缺少工具会使评测测试失败。测试从源码目录读取样例，仅在评测时复制到临时目录，并在退出时恢复工作目录。CTest 总超时为 120 秒。单独构建和执行：
 
 ```bash
