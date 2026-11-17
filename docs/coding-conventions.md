@@ -99,6 +99,8 @@ spdlog 同时输出到控制台与每日文件，控制台采用 warn 及以上�
 
 Qt Designer 的 `.ui` 文件保存在 `src/forms/`，界面类通过 `Ui::ClassName` 指针持有生成的界面对象。CMake 开启 `AUTOUIC`、`AUTOMOC` 与 `AUTORCC`，并将 `AUTOUIC` 搜索目录设为 `src/forms`。
 
+成绩 HTML 导出在输出时对编译诊断、名称和文件名调用 `QString::toHtmlEscaped()`，原始数据保留在数据模型中。编译诊断先转义，再将换行转换为 `<br>`。评测消息经转义后存入 `data-message` 属性，由固定的事件代码读取并显示，避免将消息内容拼接进 JavaScript。
+
 外观提供跟随系统、浅色、深色三种模式，默认跟随系统。`Settings` 通过 QSettings 的 `VisualSettings/ColorScheme` 保存 `Qt::ColorScheme`，系统模式使用 `Unknown`。
 
 应用启动和设置确认后调用 Qt 6.8 起提供的 `QStyleHints::setColorScheme()`；取消设置保留原模式。`ResultViewer` 响应 `PaletteChange` 更新成绩背景颜色，保留当前选择与排序。
