@@ -75,8 +75,8 @@ ctest --test-dir build --output-on-failure
 | 目录                     | 覆盖范围                                                                  |
 | ------------------------ | ------------------------------------------------------------------------- |
 | `tests/integrated-test/` | CDF 往返、编译器配置兼容与比赛评测集成测试                                |
-| `tests/export-util/`     | 两种成绩 HTML 导出的文本转义、编译诊断换行与评测消息属性 |
-| `tests/judging-controller/` | 并发上限、GUI 结果应用、空批次、重复评测及取消后的进程与任务清理 |
+| `tests/export-util/`     | 两种成绩 HTML 导出的文本转义、编译诊断换行、评测消息属性、并列名次与详情链接 |
+| `tests/judging-controller/` | 并发上限、GUI 结果应用、空批次、重复评测、取消清理，以及逐行、忽略空白和实数比较 |
 | `tests/cpu-topology/`    | 默认评测线程策略、物理核心与 SMT 计数、Linux sysfs 核心类别和检测信息缺失 |
 | `tests/windows-sandbox/` | Windows 隔离、句柄、权限复用、资源限制、取消及语言兼容                    |
 | `tests/sleep-inhibitor/` | Windows 电源请求重复申请、嵌套释放及句柄回收                              |

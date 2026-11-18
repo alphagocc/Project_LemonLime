@@ -63,7 +63,7 @@ git diff --name-only --cached -- '*.cpp' '*.h' '*.hpp' |
 信号槽统一采用 C++ 函数指针形式；重载信号使用 `qOverload<>()` 消歧。
 
 ```cpp
-connect(ui->problemTitle, &QLineEdit::textChanged, this, &TaskEditWidget::problemTitleChanged);
+connect(ui->sourceFileName, &QLineEdit::textChanged, this, &TaskEditWidget::sourceFileNameChanged);
 connect(ui->comparisonMode, qOverload<int>(&QComboBox::currentIndexChanged), this,
         &TaskEditWidget::comparisonModeChanged);
 ```
