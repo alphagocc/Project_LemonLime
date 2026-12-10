@@ -105,6 +105,8 @@ Qt Designer 的 `.ui` 文件保存在 `src/forms/`，界面类通过 `Ui::ClassN
 
 应用启动和设置确认后调用 Qt 6.8 起提供的 `QStyleHints::setColorScheme()`；取消设置保留原模式。`ResultViewer` 响应 `PaletteChange` 更新成绩背景颜色，保留当前选择与排序。
 
+界面字体与字号由 `src/base/LemonFont.hpp` 与 `src/base/LemonFont.cpp` 中的 `Lemon::UiFont` 集中管理，保留系统原生控件样式。应用初始化时通过 `QApplication::setFont()` 统一设置 `10pt` 正文基准字号（Windows 平台沿用微软雅黑与 `PreferNoHinting`），并通过单一 `QLabel[role="title"]` 样式规则控制 `14pt` 加粗标题；`.ui` 表单避免为单个控件重复声明字体属性，标题类 `QLabel` 使用 `notr="true"` 的动态属性 `role="title"`。
+
 ## 资源与 SVG 图标
 
 | 资源文件 | 内容 |

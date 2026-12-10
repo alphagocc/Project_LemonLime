@@ -103,6 +103,6 @@ Linux 因此依赖 Qt DBus，macOS 链接 IOKit 与 CoreFoundation。
 
 ## 应用初始化
 
-`main.cpp` 先初始化 spdlog，再创建继承 SingleApplication 的 `LemonBaseApplication`。`Initialize()` 处理命令行和翻译；如果检测到现有实例，发送消息使其激活。随后创建 `LemonLime` 主窗口，显示启动画面，最后显示主窗口和欢迎对话框。
+`main.cpp` 先初始化 spdlog，再创建继承 SingleApplication 的 `LemonBaseApplication`。`Initialize()` 处理命令行、外观配色、统一界面字体和翻译；如果检测到现有实例，发送消息使其激活。随后创建 `LemonLime` 主窗口，显示启动画面，最后显示主窗口和欢迎对话框。
 
 应用外观、SVG 配色、资源组织、翻译和日志的实现约定见 [编码约定](coding-conventions.md)。
