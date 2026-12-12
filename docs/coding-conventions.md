@@ -60,7 +60,9 @@ git diff --name-only --cached -- '*.cpp' '*.h' '*.hpp' |
 
 ## 信号槽与内存管理
 
-信号槽统一采用 C++ 函数指针形式；重载信号使用 `qOverload<>()` 消歧。
+表单内的标准按钮和控件联动优先在 `.ui` 的 `<connections>` 中声明，由 `uic` 生成连接。对话框需要在确认时校验或保存数据，可以覆写 `accept()`，完成后调用 `QDialog::accept()`。
+
+C++ 代码中的 `connect()` 使用函数指针形式，重载信号使用 `qOverload<>()` 消歧。
 
 ```cpp
 connect(ui->sourceFileName, &QLineEdit::textChanged, this, &TaskEditWidget::sourceFileNameChanged);
@@ -98,6 +100,8 @@ spdlog 同时输出到控制台与每日文件，控制台采用 warn 及以上�
 ## 界面与外观
 
 Qt Designer 的 `.ui` 文件保存在 `src/forms/`，界面类通过 `Ui::ClassName` 指针持有生成的界面对象。CMake 开启 `AUTOUIC`、`AUTOMOC` 与 `AUTORCC`，并将 `AUTOUIC` 搜索目录设为 `src/forms`。
+
+顶层窗口的 `geometry` 指定初始尺寸。输入框的最小宽度应能显示常用值，并随字体调整。表格和日志区可用局部 `minimumSize` 为表头、滚动条和数行正文预留空间。内容超过屏幕高度时，将内容放入滚动区，让确认和取消按钮保持可见。
 
 成绩 HTML 由 `ExportUtil::writeHtml()` 和 `writeSmallerHtml()` 生成并写入 `QTextStream`，文件操作与界面通知由导出函数处理。生成函数在输出时对编译诊断、名称和文件名调用 `QString::toHtmlEscaped()`，原始数据保留在数据模型中。编译诊断先转义，再将换行转换为 `<br>`。评测消息经转义后存入 `data-message` 属性，由固定的事件代码读取并显示，避免将消息内容拼接进 JavaScript。
 
